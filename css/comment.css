@@ -1,0 +1,509 @@
+/* ===== Грифельная доска для формы комментария ===== */
+.chalkboard {
+    position: relative;
+    background:
+        radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .05), transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(255, 255, 255, .04), transparent 40%),
+        #2f4f3e;
+    /* цвет сланца, можно заменить на #333 */
+    border: 10px solid #8b5a2b;
+    /* деревянная рама */
+    border-radius: 8px;
+    box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, .45),
+        /* затемнение к краям, как на настоящей доске */
+        0 6px 18px rgba(0, 0, 0, .25);
+    /* лёгкая тень от доски */
+    padding: 20px;
+}
+
+/* Белесые полосы — как будто доску плохо стёрли */
+.chalkboard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .06) 42%, transparent 46%),
+        linear-gradient(100deg, transparent 65%, rgba(255, 255, 255, .05) 67%, transparent 72%),
+        linear-gradient(125deg, transparent 15%, rgba(255, 255, 255, .04) 17%, transparent 21%);
+    border-radius: 4px;
+}
+
+/* Само поле ввода — «мел» */
+.chalkboard textarea {
+    background: transparent;
+    border: 2px dashed rgba(255, 255, 255, .5);
+    color: #fdfdf5;
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    min-height: 130px;
+    resize: vertical;
+    caret-color: #fdfdf5;
+    /* курсор тоже меловой */
+}
+
+.chalkboard textarea::placeholder {
+    color: rgba(255, 255, 255, .55);
+}
+
+.chalkboard textarea:focus {
+    outline: none;
+    border-color: #fdfdf5;
+    box-shadow: none;
+}
+
+/* Кнопка — «кусочек мела» */
+.chalk-btn {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    background: #fdfdf5;
+    color: #2f4f3e;
+    border: none;
+    border-radius: 20px 8px 20px 8px;
+    /* скошенный край, как у сломанного мела */
+    padding: 6px 22px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .3);
+    transition: transform .15s;
+}
+
+.chalk-btn:hover {
+    transform: scale(1.05) rotate(-1deg);
+    background: #fff;
+}
+
+
+#pet-scene {
+    position: relative;
+    width: 300px;
+    height: 230px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+#bowl {
+    position: absolute;
+    right: 8px;
+    bottom: 0;
+    font-size: 42px;
+}
+
+#pet {
+    cursor: pointer;
+    user-select: none;
+    transition: transform 1s ease;
+    /* сюда идёт «ходьба» к миске */
+}
+
+#pet-body {
+    width: 110px;
+    height: auto;
+    display: inline-block;
+    transition: transform .3s, filter .3s;
+    pointer-events: none;
+    /* клики ловит родитель #pet, как и раньше */
+}
+
+/* прыжок */
+#pet-body.jump {
+    animation: jump .5s ease
+}
+
+@keyframes jump {
+    0% {
+        transform: translateY(0)
+    }
+
+    35% {
+        transform: translateY(-70px) scaleY(1.05)
+    }
+
+    60% {
+        transform: translateY(0) scaleY(.9)
+    }
+
+    75% {
+        transform: translateY(-15px)
+    }
+
+    100% {
+        transform: translateY(0)
+    }
+}
+
+/* радость от поглаживания */
+#pet-body.happy-wiggle {
+    animation: wiggle .8s ease
+}
+
+@keyframes wiggle {
+
+    0%,
+    100% {
+        transform: rotate(0)
+    }
+
+    25% {
+        transform: rotate(-8deg) scale(1.05)
+    }
+
+    50% {
+        transform: rotate(8deg) scale(1.05)
+    }
+
+    75% {
+        transform: rotate(-5deg)
+    }
+}
+
+/* лёгкая реакция на наведение курсора */
+#pet-body.peek {
+    animation: peek .5s ease
+}
+
+@keyframes peek {
+
+    0%,
+    100% {
+        transform: rotate(0)
+    }
+
+    50% {
+        transform: rotate(-6deg) translateY(-6px)
+    }
+}
+
+/* еда */
+#pet-body.eating {
+    animation: eat 1.2s ease
+}
+
+@keyframes eat {
+
+    0%,
+    100% {
+        transform: translateY(0)
+    }
+
+    30% {
+        transform: translateY(8px) rotate(6deg)
+    }
+
+    60% {
+        transform: translateY(8px) rotate(-6deg)
+    }
+}
+
+/* позы */
+#pet-body.sitting {
+    transform: scaleY(.82) scaleX(1.12) translateY(10px)
+}
+
+#pet-body.lying {
+    transform: scaleY(.6) scaleX(1.25) translateY(18px)
+}
+
+#pet-body.sleeping {
+    transform: scaleY(.72) scaleX(1.15) translateY(14px) rotate(-6deg)
+}
+
+/* лапа */
+#paw {
+    position: absolute;
+    left: 55%;
+    bottom: 34%;
+    font-size: 30px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#paw.show {
+    animation: pawOut 1.1s ease
+}
+
+@keyframes pawOut {
+    0% {
+        opacity: 0;
+        transform: translate(0, 10px)
+    }
+
+    30% {
+        opacity: 1;
+        transform: translate(22px, -14px)
+    }
+
+    80% {
+        opacity: 1;
+        transform: translate(22px, -14px)
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(0, 10px)
+    }
+}
+
+#heart {
+    position: absolute;
+    font-size: 34px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#heart.pop {
+    animation: pop 1s ease forwards
+}
+
+@keyframes pop {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(.5)
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-80px) scale(1.3)
+    }
+}
+
+/* сон: Zzz */
+#zzz {
+    position: absolute;
+    right: 30%;
+    bottom: 60%;
+    font-size: 28px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#zzz.show {
+    animation: zzz 2.2s ease-in-out infinite
+}
+
+@keyframes zzz {
+    0% {
+        opacity: 0;
+        transform: translateY(0)
+    }
+
+    30% {
+        opacity: 1
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-50px)
+    }
+}
+
+/* пузырь речи */
+#bubble {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border-radius: 14px;
+    padding: 6px 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+    font-size: 15px;
+    opacity: 0;
+    transition: opacity .3s;
+    max-width: 220px;
+    text-align: center;
+    z-index: 5;
+}
+
+#bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    margin-left: -8px;
+    border: 8px solid transparent;
+    border-top-color: #fff;
+    border-bottom: 0;
+}
+
+#bubble.show {
+    opacity: 1
+}
+
+/* пузырь сна: погоня за кроликом */
+#dream {
+    position: absolute;
+    top: -30px;
+    left: 10%;
+    width: 230px;
+    height: 90px;
+    background: rgba(255, 255, 255, .92);
+    border-radius: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .8s;
+    overflow: hidden;
+    z-index: 4;
+}
+
+#dream.show {
+    opacity: 1;
+    animation: dreamFloat 3s ease-in-out infinite
+}
+
+@keyframes dreamFloat {
+
+    0%,
+    100% {
+        transform: translateY(0)
+    }
+
+    50% {
+        transform: translateY(-8px)
+    }
+}
+
+#dream .dream-bunny {
+    position: absolute;
+    bottom: 34px;
+    font-size: 30px;
+    animation: chase 2.4s linear infinite;
+}
+
+#dream .dream-dog {
+    position: absolute;
+    bottom: 32px;
+    font-size: 34px;
+    animation: chase 2.4s linear infinite;
+    animation-delay: -.35s;
+    /* чуть отстаёт от кролика */
+}
+
+@keyframes chase {
+    0% {
+        left: -40px
+    }
+
+    100% {
+        left: 100%
+    }
+}
+
+#dream .dream-label {
+    position: absolute;
+    bottom: 4px;
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    color: #888;
+}
+
+/* хвостик пузыря-мысли */
+#dream::after,
+#dream::before {
+    content: '';
+    position: absolute;
+    bottom: -14px;
+    left: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+}
+
+#dream::after {
+    width: 14px;
+    height: 14px;
+    bottom: -16px
+}
+
+#dream::before {
+    width: 8px;
+    height: 8px;
+    bottom: -28px;
+    left: 44px
+}
+
+.stats {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px
+}
+
+.bar {
+    flex: 1;
+    height: 12px;
+    border-radius: 6px;
+    background: #e0e0e0;
+    overflow: hidden
+}
+
+.bar>div {
+    height: 100%;
+    border-radius: 6px;
+    transition: width .4s
+}
+
+#hunger-bar>div {
+    background: #ffb347
+}
+
+#happy-bar>div {
+    background: #7ed957
+}
+
+.buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center
+}
+
+.buttons button,
+#say-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform .1s, background .2s;
+}
+
+.buttons button:hover,
+#say-btn:hover {
+    background: #fff7d6
+}
+
+.buttons button:active,
+#say-btn:active {
+    transform: scale(.94)
+}
+
+.command-row {
+    display: flex;
+    gap: 8px
+}
+
+#command {
+    padding: 10px 14px;
+    border: 1px solid #cfe0cf;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    width: 190px;
+}
+
+.hint {
+    font-size: 12px;
+    color: #667
+}

@@ -92,7 +92,9 @@
                 <nav class="nav nav-pills">
                     <a href="{{ route('home') }}" class="nav-link">Home</a>
                     <a href="{{ route('about') }}" class="nav-link">About</a>
-                    <a href="{{ route('comments') }}" class="nav-link">Обсуждение</a>
+                   <a class="nav-link" href="{{ route('word.day') }}">Комментарии</a>
+
+
                 </nav>
             </header>
 

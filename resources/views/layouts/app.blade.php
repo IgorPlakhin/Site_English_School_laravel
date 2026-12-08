@@ -13,7 +13,8 @@
             <div class="navbar-nav">
                 <a class="nav-link" href="{{ route('home') }}">Главная</a>
                 <a class="nav-link" href="{{ route('about') }}">О нас</a>
-                <a class="nav-link" href="{{ route('comments') }}">Комментарии</a>
+           <a class="nav-link" href="{{ route('word.day') }}">Комментарии</a>
+
                 <a class="nav-link" href="{{ route('contacts') }}">Контакты</a>
                 <a class="nav-link" href="{{ route('library') }}">Библиотека</a>
                 <a class="nav-link" href="{{ route('test.start', 'english-level') }}">Тест</a>

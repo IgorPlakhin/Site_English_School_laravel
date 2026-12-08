@@ -3,30 +3,24 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\TestController;
+use App\Http\Controllers\WordOfDayController;
+
+// Слово дня: страница + действия
+Route::get('/comments', [WordOfDayController::class, 'index'])->name('word.day');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/word-of-day/save',          [WordOfDayController::class, 'saveWord'])->name('word.save');
+    Route::post('/word-of-day/comment',       [WordOfDayController::class, 'addComment'])->name('word.comment');
+    Route::post('/word-of-day/rate',          [WordOfDayController::class, 'rate'])->name('word.rate');
+    Route::post('/word-of-day/{word}/clear',  [WordOfDayController::class, 'clear'])->name('word.clear');
+});
 
 Route::get('/test/{slug}', [TestController::class, 'start'])->name('test.start');
 Route::post('/test/{slug}', [TestController::class, 'submit'])->name('test.submit');
 
-
-
-Route::get('/test/{slug}', [TestController::class, 'start'])->name('test.start');
-Route::post('/test/{slug}', [TestController::class, 'submit'])->name('test.submit');
-
-
-Route::get('/comments', [CommentController::class, 'index'])->name('comments');
-Route::post('/comments', [CommentController::class, 'store'])
-    ->middleware('auth')->name('comments.store');
-Route::post('/comments/clear', [CommentController::class, 'clear'])
-    ->middleware('auth')->name('comments.clear');
-Route::post('/comments/{comment}/rate', [CommentController::class, 'rate'])
-    ->middleware('auth')->name('comments.rate');
-
-    // routes/web.php
 Route::get('/library', [PageController::class, 'library'])->name('library');
-
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');

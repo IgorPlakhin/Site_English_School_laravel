@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
+use App\Models\CommentRating;
 class User extends Authenticatable
 {
     use Notifiable;
@@ -31,5 +31,9 @@ class User extends Authenticatable
     public function role()
     {
         return $this->belongsTo(Role::class);
+    }
+    public function rating()
+    {
+        return $this->hasOne(CommentRating::class, 'admin_id');
     }
 }
