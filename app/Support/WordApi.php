@@ -63,7 +63,7 @@ class WordApi
     }
 
     // 3. Назначаем слово на сегодня (если ещё не назначено)
-    DailyWord::updateOrCreate(['day' => $today], ['word_id' => $row->id]);
+    // DailyWord::updateOrCreate(['day' => $today], ['word_id' => $row->id]);
 
     return $row->toArray();
 }

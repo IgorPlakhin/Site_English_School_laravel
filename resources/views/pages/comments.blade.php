@@ -30,60 +30,161 @@
     </header>
 
     {{-- ===== Слово дня ===== --}}
-    <article>
-      <h3 class="fw-bold">- Слово дня</h3>
+{{-- ===== Слово дня ===== --}}
+<article>
+  <h3 class="fw-bold">- Слово дня</h3>
 
-      @if($wotd)
-        <div class="card mb-3">
-          <div class="card-body">
-            <p class="mb-0 fw-bold">"{{ $wotd->word }}"</p>
-            @if($wotd->definition)
-              <p class="mb-0 mt-1">{!! nl2br(e($wotd->definition)) !!}</p>
-            @endif
-            @if($wotd->example)
-              <footer class="blockquote-footer mt-1">Example: {{ $wotd->example }}</footer>
-            @endif
-<small class="text-muted d-block mt-2">Слово выбрал: {{ \Illuminate\Support\Carbon::parse($wotd->api_date)->format('d.m.Y') }}</small>
+  @if($wotd)
+    <div class="card mb-3">
+      <div class="card-body">
+        <p class="mb-0 fw-bold">"{{ $wotd->word }}"</p>
 
+        @if($wotd->part_of_speech)
+          <span class="badge bg-secondary mt-1">{{ $wotd->part_of_speech }}</span>
+        @endif
+
+        @if($wotd->definition)
+          <p class="mb-0 mt-1">{!! nl2br(e($wotd->definition)) !!}</p>
+        @endif
+
+        @if($wotd->example)
+          <footer class="blockquote-footer mt-1">Example: {{ $wotd->example }}</footer>
+        @endif
+
+        <small class="text-muted d-block mt-2">
+          Слово выбрал: {{ \Illuminate\Support\Carbon::parse($wotd->api_date)->format('d.m.Y') }}
+        </small>
+      </div>
+    </div>
+  @else
+    <div class="alert alert-warning" role="alert">
+      Слово дня ещё не выбрано. Ждём, пока Игорь его напишет!
+    </div>
+  @endif
+
+  @auth
+    @if(auth()->user()->name === 'Игорь')
+      {{-- Форма ввода слова дня — только для Игоря --}}
+      <form method="post" action="{{ route('word.save') }}" class="mt-2 mb-4">
+        @csrf
+        <div class="col-12 col-md-8">
+          <div class="chalkboard mb-3">
+            <div class="mb-2">
+              <input type="text" name="word_text" class="form-control chalk-input"
+                     placeholder="Слово дня…" maxlength="100"
+                     value="{{ old('word_text', $wotd->word ?? '') }}" required>
+            </div>
+            <div class="mb-2">
+              <textarea name="word_definition" rows="2" class="form-control"
+                        placeholder="Определение (необязательно)" maxlength="1000">{{ old('word_definition', $wotd->definition ?? '') }}</textarea>
+            </div>
+            <div class="mb-2">
+              <textarea name="word_example" rows="2" class="form-control"
+                        placeholder="Пример употребления (необязательно)" maxlength="1000">{{ old('word_example', $wotd->example ?? '') }}</textarea>
+            </div>
+            <button type="submit" class="chalk-btn">
+              {{ $wotd ? 'Изменить' : 'Записать на доску' }}
+            </button>
           </div>
         </div>
-      @else
-        <div class="alert alert-warning" role="alert">
-          Слово дня ещё не выбрано. Ждём, пока Игорь его напишет!
-        </div>
-      @endif
+      </form>
+    @endif
+  @endauth
+</article>
 
-      @auth
-        @if(auth()->user()->name === 'Игорь')
-          <form method="post" action="{{ route('word.save') }}" class="mt-2 mb-4">
-            @csrf
-            <div class="col-12 col-md-8">
-              <div class="chalkboard mb-3">
-                <div class="mb-2">
-                  <input type="text" name="word_text" class="form-control chalk-input" placeholder="Слово дня…"
-                    maxlength="100" value="{{ old('word_text', $wotd->word ?? '') }}" required>
-                </div>
-                <div class="mb-2">
-                  <textarea name="word_definition" rows="2" class="form-control" placeholder="Определение (необязательно)"
-                    maxlength="1000">{{ old('word_definition', $wotd->definition ?? '') }}</textarea>
-                </div>
-                <div class="mb-2">
-                  <textarea name="word_example" rows="2" class="form-control" placeholder="Пример употребления (необязательно)"
-                    maxlength="1000">{{ old('word_example', $wotd->example ?? '') }}</textarea>
-                </div>
-                <button type="submit" class="chalk-btn">
-                  {{ $wotd ? 'Изменить' : 'Записать на доску' }}
-                </button>
-              </div>
-            </div>
-          </form>
-        @endif
-      @endauth
+{{-- ===== Комментарии ===== --}}
+<div id="comments" class="comments-scroll">
+  <h4>Обсуждение слова «{{ $wotd->word ?? '—' }}»</h4>
+
+  @auth
+    @if(auth()->user()->name === 'Игорь' && $comments->isNotEmpty())
+      <form method="post"
+            action="{{ route('word.clear', $wotd) }}"
+            class="mb-3"
+            onsubmit="return confirm('Удалить все комментарии к этому слову?');">
+        @csrf
+        <button type="submit" class="btn btn-outline-danger btn-sm">🗑 Очистить комментарии</button>
+      </form>
+    @endif
+  @endauth
+
+  @foreach($comments as $c)
+    <div class="card mb-2">
+      <div class="card-body py-2">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <strong>{{ $c->user->name ?? 'Гость' }}</strong>
+            <small class="text-muted">{{ $c->created_at->format('d.m.Y H:i') }}</small>
+          </div>
+
+          <div class="rating-block" data-comment-id="{{ $c->id }}">
+            @auth
+              @if(auth()->user()->name === 'Игорь')
+                @for($i = 1; $i <= 5; $i++)
+                  <button type="button"
+                          class="rating-star {{ $i <= ($c->rating->rating ?? 0) ? 'active' : '' }}"
+                          data-value="{{ $i }}">★</button>
+                @endfor
+                <span class="rating-info">
+                  {{ $c->rating ? $c->rating->rating . ' (1)' : 'нет оценок' }}
+                </span>
+              @else
+                <span class="rating-info">
+                  {{ $c->rating ? '★ ' . $c->rating->rating . ' (1)' : 'нет оценок' }}
+                </span>
+              @endif
+            @endauth
+          </div>
+        </div>
+
+        <p class="mb-0 mt-2">{!! nl2br(e($c->body)) !!}</p>
+      </div>
+    </div>
+  @endforeach
+
+ 
+</div>
+
+{{-- ===== Скрипт оценки (только для Игоря) ===== --}}
+@auth
+  @if(auth()->user()->name === 'Игорь')
+    <script>
+      document.querySelectorAll('.rating-star').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const block = btn.closest('.rating-block');
+          const commentId = block.dataset.commentId;
+          const value = btn.dataset.value;
+
+          fetch("{{ route('word.rate') }}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': '{{ csrf_token() }}',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify({ comment_id: commentId, rating: value }),
+          })
+            .then(r => r.json())
+            .then(data => {
+              if (!data.success) { alert(data.error || 'Ошибка'); return; }
+              block.querySelectorAll('.rating-star').forEach(s =>
+                s.classList.toggle('active', +s.dataset.value <= data.rating)
+              );
+              const info = block.querySelector('.rating-info');
+              if (info) info.textContent = data.rating + ' (1)';
+            })
+            .catch(() => alert('Не удалось отправить оценку'));
+        });
+      });
+    </script>
+  @endif
+@endauth
+
     </article>
 
     {{-- ===== Комментарии ===== --}}
     <div id="comments" class="comments-scroll">
-      <h4>Обсуждение слова «{{ $wotd->word ?? '' }}»</h4>
+      
 
       @auth
         @if(auth()->user()->name === 'Игорь' && $comments->isNotEmpty())
@@ -147,6 +248,21 @@
       @endauth
     </div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
     {{-- ===== Питомец (без изменений) ===== --}}
     <div id="pet-scene">
       <div id="bubble"></div>

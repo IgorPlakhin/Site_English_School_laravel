@@ -36,4 +36,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(CommentRating::class, 'admin_id');
     }
+    public function getNameAttribute()
+{
+    return $this->attributes['display_name'];
+}
+
 }
